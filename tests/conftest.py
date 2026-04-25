@@ -1,0 +1,38 @@
+from __future__ import annotations
+
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+import pytest_asyncio
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+from app.db.models.merge_request import Base
+from app.services.merge_request_service import MergeRequestService
+
+DATABASE_URL = "sqlite+aiosqlite:///:memory:"
+
+
+@pytest_asyncio.fixture
+async def db_session():
+    engine = create_async_engine(DATABASE_URL, echo=False)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+    async with async_session() as session:
+        yield session
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
+    await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def mr_service(db_session: AsyncSession) -> MergeRequestService:
+    return MergeRequestService(db_session)
+
+
+@pytest.fixture
+def mock_bot():
+    bot = MagicMock()
+    bot.send_message = AsyncMock()
+    bot.delete_message = AsyncMock()
+    return bot
