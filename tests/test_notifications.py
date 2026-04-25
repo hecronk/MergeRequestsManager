@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -17,7 +17,7 @@ def _make_mr(**kwargs) -> MergeRequest:
         message_id=200,
         url="https://gitlab.com/group/project/-/merge_requests/1",
         priority="hot",
-        created_at=datetime.utcnow() - timedelta(hours=9),
+        created_at=datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=9),
         has_reaction=False,
         notified=False,
         bot_message_id=None,

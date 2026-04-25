@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -83,7 +83,7 @@ async def test_sla_hot_exceeded(mr_service: MergeRequestService):
         message_id=500,
         url="https://gitlab.com/group/project/-/merge_requests/4",
         priority="hot",
-        created_at=datetime.utcnow() - timedelta(hours=9),
+        created_at=datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=9),
         has_reaction=False,
         notified=False,
     )
@@ -97,7 +97,7 @@ async def test_sla_normal_not_exceeded(mr_service: MergeRequestService):
         message_id=600,
         url="https://gitlab.com/group/project/-/merge_requests/5",
         priority="normal",
-        created_at=datetime.utcnow() - timedelta(hours=10),
+        created_at=datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=10),
         has_reaction=False,
         notified=False,
     )

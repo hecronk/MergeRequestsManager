@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 from aiogram import Bot
 
@@ -15,7 +15,7 @@ class NotificationService:
         self.bot = bot
 
     async def send_notification(self, bot: Bot, mr: MergeRequest) -> int:
-        elapsed_seconds = (datetime.utcnow() - mr.created_at).total_seconds()
+        elapsed_seconds = (datetime.now(timezone.utc).replace(tzinfo=None) - mr.created_at).total_seconds()
         hours = int(elapsed_seconds // 3600)
 
         text = (

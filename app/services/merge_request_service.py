@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -59,5 +59,5 @@ class MergeRequestService:
 
     def is_sla_exceeded(self, mr: MergeRequest) -> bool:
         sla_hours = self.get_sla_hours(mr.priority)
-        elapsed = (datetime.utcnow() - mr.created_at).total_seconds()
+        elapsed = (datetime.now(timezone.utc).replace(tzinfo=None) - mr.created_at).total_seconds()
         return elapsed > sla_hours * 3600
