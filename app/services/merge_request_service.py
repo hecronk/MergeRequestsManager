@@ -1,11 +1,14 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.merge_request import MergeRequest
 from app.db.repositories.merge_request_repository import MergeRequestRepository
+
+MOSCOW_TZ = ZoneInfo("Europe/Moscow")
 
 SLA_HOURS: dict[str, int] = {
     "hot": 8,
@@ -59,5 +62,6 @@ class MergeRequestService:
 
     def is_sla_exceeded(self, mr: MergeRequest) -> bool:
         sla_hours = self.get_sla_hours(mr.priority)
-        elapsed = (datetime.now(timezone.utc).replace(tzinfo=None) - mr.created_at).total_seconds()
+        now_naive = datetime.now(MOSCOW_TZ).replace(tzinfo=None)
+        elapsed = (now_naive - mr.created_at).total_seconds()
         return elapsed > sla_hours * 3600

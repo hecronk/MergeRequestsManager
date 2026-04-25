@@ -19,7 +19,7 @@ celery_app.conf.beat_schedule = {
     },
 }
 
-celery_app.conf.timezone = "UTC"
+celery_app.conf.timezone = "Europe/Moscow"
 celery_app.conf.task_serializer = "json"
 celery_app.conf.result_serializer = "json"
 celery_app.conf.accept_content = ["json"]
